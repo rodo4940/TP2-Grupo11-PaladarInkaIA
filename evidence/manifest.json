@@ -1,0 +1,21 @@
+{
+ "fecha_utc": "2026-12-02T15:58:12.962834",
+ "python": "3.12.13",
+ "so": "Windows-11-10.0.26300-SP0",
+ "git_sha": null,
+ "exit_code": 0,
+ "archivos": [
+  {
+   "ruta": "Comparacion-visual-Paladar-Inka.pdf",
+   "sha256": "16498920d49b1e4db2eebaa077759bdef4643606a49cede5dbe22df4b0fd4b5b"
+  },
+  {
+   "ruta": "junit.xml",
+   "sha256": "ea737ab535d405772dd95ec8a677de420b2e607ca33710201aa240c87820cc98"
+  },
+  {
+   "ruta": "pytest_output.txt",
+   "sha256": "3e79dd21ce72293ee5d5042e3bbcbb876d7f6b7e01ee2fea77cc954a7bac047f"
+  }
+ ]
+}

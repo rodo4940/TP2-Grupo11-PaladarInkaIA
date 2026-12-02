@@ -1,27 +1,21 @@
-# AGENTS.md
+﻿# AGENTS.md
 
-## Arquitectura
+## Arquitectura vigente
 
-- Monolito modular.
-- Backend FastAPI.
-- Frontend React.
-- PostgreSQL como fuente de verdad operativa.
-- Docker y Docker Compose para ejecucion local reproducible.
+- Monolito modular con FastAPI, SQLAlchemy y MariaDB.
+- Interfaz HTML, CSS y JavaScript servida desde el backend.
+- La entrega incorpora la versión de control interno autorizada por el usuario.
+- El historial conserva la estructura inicial React/PostgreSQL.
 
 ## Reglas
 
-- No convertir el proyecto en microservicios.
-- No cambiar tecnologias sin autorizacion.
-- No introducir dependencias innecesarias.
-- No modificar modulos fuera del alcance de la tarea.
-- No implementar funcionalidades futuras anticipadamente.
-- No introducir secretos.
-- Ejecutar pruebas antes de finalizar.
-- Mantener reglas de negocio en backend.
-- Preservar migraciones.
-- Evitar codigo duplicado.
-- Actualizar README si cambia el procedimiento de instalacion.
+- Mantener reglas de negocio y permisos en el backend.
+- Preservar migraciones, transacciones y reintentos idempotentes.
+- Evitar dependencias y abstracciones innecesarias.
+- Excluir secretos, bases locales, respaldos y claves privadas.
+- Ejecutar pruebas relevantes y actualizar documentación al cambiar instalación o uso.
+- Respetar el flujo de Pull Request de CONTRIBUTING.md.
 
-## IA
+## Asistente y pronóstico
 
-Todavia no implementar OpenAI, RAG o Machine Learning. Eso pertenece a tareas posteriores.
+El asistente interpreta consultas operativas mediante reglas. El pronóstico usa pedidos de pizzas de la base conectada con evaluación temporal y un mínimo de historial. Documentar las fuentes y límites de las respuestas.

@@ -1,119 +1,42 @@
-# Paladar Inka AI
+﻿# Paladar Inka IA
 
-## Descripcion
+Sistema web para control interno de la pizzería El Paladar del Inka. Integra ventas, caja, pedidos, cocina, inventario, recetas, clientes, devoluciones, comprobantes internos y asistente operativo.
 
-Sistema inteligente basado en IA para la gestion de ventas, inventario y atencion al cliente en la pizzeria El Paladar del Inka.
+## Instalación local en Windows
 
-TASK-001 contiene solo el bootstrap tecnico: backend, frontend, base de datos, Docker, pruebas y documentacion inicial. No incluye modulos funcionales de negocio.
+1. Instalar Python 3.12 y XAMPP. Iniciar MariaDB en XAMPP.
+2. Ejecutar PowerShell desde la carpeta del proyecto.
+3. Ejecutar `./scripts/setup-xampp.ps1 -XamppRoot "C:\xampp"` y guardar las contraseñas de demostración que imprime la consola.
+4. Ejecutar `./scripts/start.ps1`.
+5. Abrir http://127.0.0.1:8000 en Chrome.
 
-## Arquitectura
+El backend FastAPI sirve la interfaz HTML, CSS y JavaScript. SQLAlchemy gestiona MariaDB. Las credenciales, datos de operación y respaldos se configuran localmente.
 
-El proyecto usa un monolito modular:
+## Funciones
 
-- `backend/`: API central con FastAPI y reglas de negocio futuras.
-- `frontend/`: cliente React con TypeScript.
-- `db`: PostgreSQL como fuente de verdad operativa.
+- Acceso por roles y sesiones revocables.
+- POS, cobros con reintentos idempotentes y cierre de caja.
+- Pedidos y cocina con transiciones autorizadas.
+- Stock por receta, kardex y conciliación.
+- Clientes, fidelización, devoluciones y reportes.
+- Tickets, boletas, facturas y notas de crédito para control interno.
+- Chat de consultas operativas sobre la base conectada.
+- Pronóstico de pizzas con línea base semanal y Ridge. Requiere 28 días con pedidos dentro de los últimos 90 días completos.
 
-## Tecnologias
+Los comprobantes incluyen la leyenda «DOCUMENTO DE CONTROL INTERNO — SIN VALIDEZ TRIBUTARIA».
 
-- Python 3.12
-- FastAPI
-- SQLAlchemy 2.x
-- Alembic
-- Pydantic v2 y pydantic-settings
-- PostgreSQL 17
-- Pytest
-- Node.js 22
-- React
-- TypeScript
-- Vite
-- Docker y Docker Compose
+## Verificación y despliegue
 
-## Requisitos
+La evidencia local registra 30 pruebas aprobadas del backend y verificaciones de Chrome. Los ensayos de dos cajas y restauración se ejecutaron sobre instancias del mismo equipo. El despliegue definitivo requiere elegir servidor, dirección HTTPS y respaldo externo y validar el turno en las terminales del restaurante.
 
-- Git
-- Docker Desktop
-- Docker Compose v2
+- [Instalación y recuperación](docs/PRODUCCION.md)
+- [Estado y evidencia](docs/ESTADO.md)
+- [Pruebas del backend](backend/tests)
+- [Pruebas del navegador](tests/e2e)
+- [Ensayo de dos cajas y restauración](tests/production/acceptance.py)
 
-## Configuracion
+Para ejecutar las pruebas del backend, instalar las dependencias del backend y pytest/httpx en un entorno de pruebas y ejecutar `python -m pytest backend/tests`.
 
-1. Clonar el repositorio.
-2. Copiar `.env.example` a `.env`.
-3. Revisar los valores locales de `.env`.
-4. Iniciar Docker.
+## Manual de uso
 
-```bash
-cp .env.example .env
-```
-
-En Windows PowerShell:
-
-```powershell
-Copy-Item .env.example .env
-```
-
-## Ejecucion
-
-```bash
-docker compose up --build
-```
-
-## URLs
-
-- Frontend: http://localhost:5173
-- Backend: http://localhost:8000
-- Swagger: http://localhost:8000/docs
-- Health: http://localhost:8000/api/v1/health
-- Ready: http://localhost:8000/api/v1/ready
-
-## Pruebas backend
-
-```bash
-docker compose exec backend pytest -v
-```
-
-Tambien puede ejecutarse localmente desde `backend/` si las dependencias estan instaladas:
-
-```bash
-pytest -v
-```
-
-## Migraciones
-
-Desde `backend/`:
-
-```bash
-alembic revision --autogenerate -m "descripcion"
-alembic upgrade head
-```
-
-Alembic toma la URL de base de datos desde las mismas variables usadas por la aplicacion.
-
-## Detener proyecto
-
-Detener contenedores conservando volumenes:
-
-```bash
-docker compose down
-```
-
-Detener contenedores y eliminar volumenes, incluyendo datos locales de PostgreSQL:
-
-```bash
-docker compose down -v
-```
-
-## Estructura
-
-- `backend/app/api`: rutas HTTP versionadas.
-- `backend/app/core`: configuracion central.
-- `backend/app/db`: conexion y utilidades de base de datos.
-- `backend/alembic`: migraciones.
-- `backend/tests`: pruebas automatizadas.
-- `frontend/src`: aplicacion React.
-- `docs`: documentacion futura del proyecto.
-- `scripts`: scripts futuros de apoyo.
-
-## Seguridad
-
-No subir `.env`, claves, tokens, passwords reales ni datos personales. Los valores de `.env.example` son placeholders para desarrollo local.
+[Manual completo y capturas reales del piloto](docs/manual/README.md)
