@@ -1,12 +1,47 @@
 <!doctype html>
-<html lang="es">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Paladar Inka AI</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
-</html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paladar Inka AI</title>
+<style>
+:root{--bg:#10100F;--sf:#191917;--el:#24231F;--bd:#38352C;--gold:#D9A441;--gl:#F0CC76;--tx:#F7F4EC;--t2:#B9B5A9;--ok:#47B881;--wa:#F2B84B;--er:#F06C68}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px Inter,system-ui,sans-serif}
+button,input,select{font:inherit}button{background:var(--gold);color:#1a1405;border:0;border-radius:8px;padding:9px 14px;font-weight:600;cursor:pointer;min-height:40px}
+button.g{background:var(--el);color:var(--tx);border:1px solid var(--bd)}button:disabled{opacity:.5}
+input,select{background:var(--el);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:9px;min-height:40px;max-width:100%}
+:focus-visible{outline:2px solid var(--gl);outline-offset:2px}
+#app{display:grid;grid-template-columns:200px 1fr;min-height:100vh}
+nav{background:var(--sf);border-right:1px solid var(--bd);padding:14px;display:flex;flex-direction:column;gap:6px}
+nav h1{font-size:17px;color:var(--gold);margin:0 0 10px}nav button{text-align:left;background:none;color:var(--tx);font-weight:500}
+nav button.on{background:linear-gradient(90deg,#8a5d14,#5c3d0c);color:var(--gl)}
+main{padding:18px;min-width:0}h2{margin:0 0 12px}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.kpi b{display:block;font-size:24px;color:var(--gl);font-variant-numeric:tabular-nums}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:8px;border-bottom:1px solid var(--bd);text-align:left;white-space:nowrap}th{color:var(--t2);font-weight:500}
+.pill{padding:2px 8px;border-radius:99px;background:var(--el);border:1px solid var(--bd);font-size:12px}
+.OK,.PAGADO,.ENTREGADO,.LISTO{color:var(--ok)}.BAJO,.EN_PREPARACION,.PARCIAL{color:var(--wa)}.AGOTADO,.CANCELADO{color:var(--er)}
+.pos{display:grid;grid-template-columns:1fr 320px;gap:12px}
+.prod{display:flex;justify-content:space-between;width:100%;margin-bottom:8px;text-align:left}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+#msg{position:fixed;bottom:14px;right:14px;background:var(--el);border:1px solid var(--bd);padding:10px 14px;border-radius:8px;max-width:80vw}
+#login{max-width:340px;margin:12vh auto;padding:20px}#login input{width:100%;margin-bottom:10px}
+@media(max-width:800px){#app{grid-template-columns:1fr}nav{flex-direction:row;flex-wrap:wrap;border-right:0;border-bottom:1px solid var(--bd)}nav h1{width:100%}.pos{grid-template-columns:1fr}}
+</style><link rel="stylesheet" href="/paladar.css"><link rel="stylesheet" href="/chat.css"></head><body>
+<div id="root"></div><div id="msg" hidden role="status"></div>
+<script>
+const $=s=>document.querySelector(s), S=x=>"S/ "+(x/100).toFixed(2);
+const el=(t,a={},...k)=>{const e=document.createElement(t);for(const[n,v]of Object.entries(a)){if(v===false||v==null)continue;if(v===true){e.setAttribute(n,"");continue}if(n.startsWith("on"))e.addEventListener(n.slice(2),v);else if(n==="class")e.className=v;else e.setAttribute(n,v)}
+ for(const c of k.flat())e.append(c instanceof Node?c:document.createTextNode(c??""));return e};
+function toast(m){const t=$("#msg");t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,4000)}
+async function api(p,o={}){const r=await fetch("/api/v1"+p,{credentials:"same-origin",signal:o.signal,headers:{"Content-Type":"application/json",...(o.key?{"Idempotency-Key":o.key}:{})},method:o.method||"GET",body:o.body?JSON.stringify(o.body):undefined});
+ let d=null;try{d=await r.json()}catch{}if(!r.ok){if(r.status===401&&p!=="/auth/login"&&p!=="/auth/me")start();const detail=Array.isArray(d?.detail)?d.detail.map(x=>[x.loc?.slice(1).join("."),x.msg].filter(Boolean).join(": ")).join(" · "):d?.detail;throw new Error(detail||d?.error||("Error "+r.status))}return d}
+const uid=()=>(crypto.randomUUID?crypto.randomUUID():"k"+Date.now().toString(36)+Math.random().toString(36).slice(2));
+const tbl=(cols,rows)=>el("div",{class:"tw"},el("table",{},el("thead",{},el("tr",{},cols.map(c=>el("th",{},c[0])))),el("tbody",{},rows.map(r=>el("tr",{},cols.map(c=>{const v=c[1](r);return el("td",{},v instanceof Node?v:String(v??""))}))))));
+const st=s=>el("span",{class:"pill "+s},s.replace("_"," "));
+let ME=null,cart=[],pending=null;const VIEWS={dashboard:"Dashboard",pos:"POS",pedidos:"Pedidos",cocina:"Cocina",inventario:"Inventario",kardex:"Kardex",caja:"Caja",ia:"Pronóstico",clientes:"Clientes",productos:"Productos",devoluciones:"Devoluciones",comprobantes:"Comprobantes",asistente:"Asistente IA",usuarios:"Usuarios",config:"Configuración"};
+const ALLOW={admin:Object.keys(VIEWS),gerente:Object.keys(VIEWS),cajero:["pos","pedidos","caja","clientes","devoluciones","comprobantes"],cocina:["cocina"],almacen:["inventario","kardex"]};
+const V={};
+async function move(o,to,back,motivo=""){try{await api("/orders/"+o.id+"/status",{method:"POST",body:{to,motivo}});show(back)}catch(e){toast(e.message)}}
+const ask=(t,d="")=>{const v=prompt(t,d);return v===null?null:v};
+const act=(label,fn,cls="g")=>el("button",{class:cls,onclick:async()=>{try{await fn()}catch(e){toast(e.message)}}},label);
+</script><script src="/paladar.js"></script><script src="/operaciones.js"></script><script src="/chat.js"></script><script>start();</script></body></html>

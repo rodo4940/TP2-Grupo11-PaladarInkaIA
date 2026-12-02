@@ -1,0 +1,11 @@
+fastapi>=0.115.6,<1
+uvicorn>=0.34,<1
+SQLAlchemy>=2.0.36,<2.1
+PyMySQL>=1.1.1,<2
+cryptography>=44
+pydantic>=2.10.4,<3
+numpy
+pandas
+scikit-learn
+argon2-cffi>=23.1
+alembic>=1.14,<2
